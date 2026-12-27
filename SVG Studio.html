@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SVG Studio — Fixed Live IDE &amp; PNG Exporter</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter and JetBrains Mono fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #0b0e14;
+      --bg-panel: #111622;
+      --bg-elevated: #161d2d;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --cyan: #00f5ff;
+      --magenta: #b026ff;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(0, 245, 255, 0.08), transparent 35%),
+        radial-gradient(circle at 88% 85%, rgba(176, 38, 255, 0.09), transparent 40%),
+        var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-ligatures: none;
+    }
+
+    /* Neon glowing button effects */
+    .btn-neon-cyan {
+      background: linear-gradient(135deg, rgba(0, 245, 255, 0.18), rgba(0, 245, 255, 0.08));
+      border: 1px solid rgba(0, 245, 255, 0.55);
+      color: #a5f3fc;
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.2), inset 0 0 10px rgba(0, 245, 255, 0.08);
+      transition: all 0.18s ease;
+    }
+    .btn-neon-cyan:hover {
+      background: linear-gradient(135deg, rgba(0, 245, 255, 0.32), rgba(0, 245, 255, 0.14));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.45), inset 0 0 12px rgba(0, 245, 255, 0.15);
+      transform: translateY(-1px);
+    }
+    .btn-neon-cyan:active {
+      transform: translateY(0);
+    }
+
+    .btn-neon-magenta {
+      background: linear-gradient(135deg, rgba(176, 38, 255, 0.35), rgba(0, 245, 255, 0.18));
+      border: 1px solid rgba(176, 38, 255, 0.7);
+      color: #f5d0fe;
+      box-shadow: 0 0 16px rgba(176, 38, 255, 0.28), inset 0 0 10px rgba(255, 255, 255, 0.06);
+      transition: all 0.18s ease;
+    }
+    .btn-neon-magenta:hover {
+      background: linear-gradient(135deg, rgba(176, 38, 255, 0.52), rgba(0, 245, 255, 0.28));
+      border-color: #d8b4fe;
+      color: #ffffff;
+      box-shadow: 0 0 26px rgba(176, 38, 255, 0.55), 0 0 12px rgba(0, 245, 255, 0.25);
+      transform: translateY(-1px);
+    }
+    .btn-neon-magenta:active {
+      transform: translateY(0);
+    }
+
+    .btn-subtle {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      transition: all 0.15s ease;
+    }
+    .btn-subtle:hover {
+      background: rgba(0, 245, 255, 0.08);
+      border-color: rgba(0, 245, 255, 0.35);
+      color: #e0f2fe;
+    }
+    .btn-subtle.active {
+      background: rgba(0, 245, 255, 0.16);
+      border-color: rgba(0, 245, 255, 0.55);
+      color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 245, 255, 0.18);
+    }
+
+    .panel {
+      background: rgba(17, 22, 34, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d121c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 6px;
+      border: 2px solid #0d121c;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 245, 255, 0.45);
+    }
+
+    /* Editor overlay architecture */
+    .editor-shell {
+      position: relative;
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      background: #0b0f18;
+      overflow: hidden;
+    }
+
+    .line-numbers {
+      width: 48px;
+      flex-shrink: 0;
+      padding: 14px 10px 14px 0;
+      text-align: right;
+      background: #0d121d;
+      border-right: 1px solid rgba(148, 163, 184, 0.12);
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.6;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .code-viewport {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    /* Shared exact metrics for textarea and highlight layer */
+    .code-layer {
+      margin: 0;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      tab-size: 2;
+      white-space: pre;
+      word-wrap: normal;
+      overflow-wrap: normal;
+      border: 0;
+      outline: none;
+      width: max-content;
+      min-width: 100%;
+      min-height: 100%;
+      box-sizing: border-box;
+    }
+
+    #highlightLayer {
+      pointer-events: none;
+      color: #e2e8f0;
+    }
+
+    #svgInput {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: transparent;
+      color: transparent;
+      caret-color: var(--cyan);
+      resize: none;
+      overflow: hidden;
+    }
+
+    #svgInput::selection {
+      background: rgba(0, 245, 255, 0.25);
+      color: transparent;
+    }
+
+    /* SVG/XML Syntax Highlighting Tokens */
+    .tok-comment {
+      color: #64748b;
+      font-style: italic;
+    }
+    .tok-bracket {
+      color: #64748b;
+    }
+    .tok-tag {
+      color: #00f5ff;
+      font-weight: 500;
+    }
+    .tok-attr {
+      color: #c084fc;
+    }
+    .tok-eq {
+      color: #94a3b8;
+    }
+    .tok-string {
+      color: #34d399;
+    }
+
+    /* Preview Canvas Backgrounds */
+    .bg-dark-grid {
+      background-color: #090d14;
+      background-image:
+        linear-gradient(rgba(0, 245, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 255, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .bg-checkerboard {
+      background-color: #0f1420;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    .bg-solid-dark {
+      background-color: #070a10;
+    }
+
+    .bg-solid-light {
+      background-color: #f1f5f9;
+    }
+
+    /* KEY FIX: Explicitly size the preview stage and SVG so viewBox-only SVGs never collapse to 0x0 */
+    #previewStage {
+      width: 100%;
+      height: 100%;
+      max-width: 380px;
+      max-height: 380px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-canvas svg {
+      width: 100%;
+      height: 100%;
+      max-width: 380px;
+      max-height: 380px;
+      display: block;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Neon inputs & select */
+    .neon-input {
+      background: #0b0f18;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #f8fafc;
+      transition: all 0.15s ease;
+    }
+    .neon-input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(0, 245, 255, 0.18), 0 0 12px rgba(0, 245, 255, 0.15);
+    }
+
+    select.neon-input option {
+      background: #0f1523;
+      color: #e2e8f0;
+    }
+
+    /* Toast animation */
+    #toast {
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col">
+
+  <!-- Main Workspace Split Layout -->
+  <div class="flex-1 flex flex-col lg:flex-row min-h-0 p-2 sm:p-3 gap-2 sm:gap-3">
+
+    <!-- ==================== LEFT PANE: SVG CODE IDE ==================== -->
+    <section class="panel flex flex-col rounded-2xl overflow-hidden lg:w-1/2 min-h-[46vh] lg:min-h-0 shadow-2xl">
+      <!-- IDE Header Toolbar -->
+      <header class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 border-b border-slate-700/40 bg-[#121826]/90">
+        <!-- App Logo & Title -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-gradient-to-br from-cyan-400/20 to-purple-500/25 border border-cyan-400/40 shadow-[0_0_12px_rgba(0,245,255,0.2)]">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z" stroke="#00f5ff" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 7L16.5 12L12 17L7.5 12L12 7Z" stroke="#b026ff" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight bg-gradient-to-r from-cyan-300 via-sky-200 to-purple-300 bg-clip-text text-transparent leading-tight">
+              SVG Studio
+            </h1>
+            <p class="text-[11px] text-slate-400 leading-none">Live SVG IDE &amp; PNG Exporter</p>
+          </div>
+        </div>
+
+        <!-- Toolbar Actions -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select id="presetSelect" class="neon-input px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer" title="Choose SVG Preset">
+            <option value="bug">Preset: Neon Bug Icon</option>
+            <option value="logo">Preset: Neon Logo</option>
+            <option value="cyberHex">Preset: Cyber Hex</option>
+          </select>
+
+          <button id="formatBtn" class="btn-subtle px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1" title="Format / Beautify SVG">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h10M4 18h14"/>
+            </svg>
+            Format
+          </button>
+
+          <button id="clearBtn" class="btn-subtle px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-300 hover:text-rose-200 hover:border-rose-500/40" title="Clear Editor">
+            Clear
+          </button>
+
+          <button id="runBtn" class="btn-neon-cyan px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5" title="Run SVG Code (Ctrl+Enter)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            Run
+          </button>
+        </div>
+      </header>
+
+      <!-- Custom Real-Time Syntax-Highlighted Editor -->
+      <div class="editor-shell">
+        <div id="lineNumbers" class="line-numbers font-mono-code" aria-hidden="true">1</div>
+        <div id="codeViewport" class="code-viewport">
+          <pre id="highlightLayer" class="code-layer font-mono-code" aria-hidden="true"></pre>
+          <textarea
+            id="svgInput"
+            class="code-layer font-mono-code"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            placeholder="Paste your SVG code here..."
+            aria-label="SVG Code Editor"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Editor Footer Status Bar -->
+      <footer class="flex items-center justify-between px-3.5 py-1.5 border-t border-slate-700/40 bg-[#0d121d] text-[11px] text-slate-400">
+        <div class="flex items-center gap-3">
+          <span id="editorCursorInfo" class="font-mono-code">Ln 1, Col 1</span>
+          <span class="hidden sm:inline text-slate-600">|</span>
+          <span class="hidden sm:inline">Shortcut: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-cyan-300 font-mono-code text-[10px]">Ctrl+Enter</kbd> to Run</span>
+        </div>
+        <div id="statusBadge" class="flex items-center gap-1.5 font-medium text-emerald-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          Ready
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== RIGHT PANE: PREVIEW & EXPORT ==================== -->
+    <section class="panel flex flex-col rounded-2xl overflow-hidden lg:w-1/2 min-h-[46vh] lg:min-h-0 shadow-2xl">
+      <!-- Preview Top Bar -->
+      <header class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 border-b border-slate-700/40 bg-[#121826]/90">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Live Preview</span>
+          <span id="viewBoxBadge" class="text-[11px] font-mono-code px-2 py-0.5 rounded-md bg-slate-800/80 border border-slate-700/60 text-cyan-300">
+            64 × 64
+          </span>
+        </div>
+
+        <!-- Background Toggle Buttons & Zoom Controls -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="flex items-center rounded-lg border border-slate-700/50 bg-[#0d121d] p-0.5" role="group" aria-label="Preview Background">
+            <button data-bg="bg-dark-grid" class="bg-btn btn-subtle active px-2 py-1 rounded-md text-[11px] font-medium">Dark Grid</button>
+            <button data-bg="bg-checkerboard" class="bg-btn btn-subtle px-2 py-1 rounded-md text-[11px] font-medium">Checkerboard</button>
+            <button data-bg="bg-solid-dark" class="bg-btn btn-subtle px-2 py-1 rounded-md text-[11px] font-medium">Solid Dark</button>
+            <button data-bg="bg-solid-light" class="bg-btn btn-subtle px-2 py-1 rounded-md text-[11px] font-medium">Light</button>
+          </div>
+
+          <div class="flex items-center rounded-lg border border-slate-700/50 bg-[#0d121d] p-0.5">
+            <button id="zoomOutBtn" class="px-2 py-1 text-xs text-slate-300 hover:text-cyan-300 transition-colors" title="Zoom Out">−</button>
+            <button id="zoomResetBtn" class="px-2 py-1 text-[11px] font-mono-code text-slate-200 hover:text-cyan-300 min-w-[46px] text-center" title="Reset Zoom">100%</button>
+            <button id="zoomInBtn" class="px-2 py-1 text-xs text-slate-300 hover:text-cyan-300 transition-colors" title="Zoom In">+</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Centered Preview Canvas -->
+      <div id="previewCanvas" class="preview-canvas relative flex-1 flex items-center justify-center p-6 overflow-auto bg-dark-grid min-h-0">
+        <!-- Inline Error Banner -->
+        <div id="errorBanner" class="hidden absolute top-3 left-3 right-3 z-20 rounded-xl border border-rose-500/50 bg-rose-950/85 backdrop-blur-md px-3.5 py-2.5 text-xs text-rose-200 shadow-lg flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div class="min-w-0">
+            <p class="font-semibold text-rose-300">Invalid SVG Markup</p>
+            <p id="errorMessage" class="text-rose-200/90 mt-0.5 break-words font-mono-code text-[11px]"></p>
+          </div>
+        </div>
+
+        <!-- Explicitly Sized Scalable SVG Stage -->
+        <div id="previewStage" class="transition-transform duration-150 ease-out origin-center"></div>
+      </div>
+
+      <!-- Bottom Export Control Bar -->
+      <footer class="border-t border-slate-700/40 bg-[#121826]/95 px-3 sm:px-4 py-3">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <!-- Resolution Inputs -->
+          <div class="flex items-end gap-2">
+            <div>
+              <label for="widthInput" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                Width (px)
+              </label>
+              <input
+                id="widthInput"
+                type="number"
+                min="16"
+                max="8192"
+                value="1024"
+                class="neon-input w-24 sm:w-28 px-2.5 py-1.5 rounded-lg text-sm font-mono-code"
+              />
+            </div>
+
+            <!-- Lock Aspect Ratio Toggle -->
+            <button
+              id="lockRatioBtn"
+              class="btn-subtle active mb-0.5 p-2 rounded-lg"
+              title="Lock Aspect Ratio"
+              aria-label="Lock Aspect Ratio"
+              aria-pressed="true"
+            >
+              <svg id="lockIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </button>
+
+            <div>
+              <label for="heightInput" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                Height (px)
+              </label>
+              <input
+                id="heightInput"
+                type="number"
+                min="16"
+                max="8192"
+                value="1024"
+                class="neon-input w-24 sm:w-28 px-2.5 py-1.5 rounded-lg text-sm font-mono-code"
+              />
+            </div>
+          </div>
+
+          <!-- Download PNG Button -->
+          <button
+            id="downloadBtn"
+            class="btn-neon-magenta px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download PNG
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#111827]/95 border border-cyan-400/45 text-cyan-100 text-xs font-medium shadow-[0_0_24px_rgba(0,245,255,0.22)] flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f5ff]"></span>
+    <span id="toastText">Ready</span>
+  </div>
+
+  <script>
+    // SVG Presets (starting with the user's exact 64x64 Neon Bug Icon)
+    const PRESETS = {
+      bug: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#39FF14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="32" cy="32" rx="12" ry="18"/>
+  <line x1="20" y1="24" x2="44" y2="24"/>
+  <line x1="20" y1="40" x2="44" y2="40"/>
+  <line x1="10" y1="16" x2="6" y2="10"/>
+  <line x1="54" y1="16" x2="58" y2="10"/>
+  <line x1="10" y1="48" x2="6" y2="54"/>
+  <line x1="54" y1="48" x2="58" y2="54"/>
+</svg>`,
+
+      logo: `<!-- Neon Geometric Emblem -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f5ff" />
+      <stop offset="50%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#b026ff" />
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <circle cx="200" cy="200" r="150" fill="none" stroke="url(#neonGrad)" stroke-width="6" stroke-dasharray="18 12" filter="url(#glow)" />
+  <polygon points="200,82 302,200 200,318 98,200" fill="#0f1523" fill-opacity="0.85" stroke="#00f5ff" stroke-width="6" stroke-linejoin="round" filter="url(#glow)" />
+  <polygon points="200,132 252,232 148,232" fill="url(#neonGrad)" filter="url(#glow)" />
+  <circle cx="200" cy="200" r="12" fill="#0b0e14" stroke="#b026ff" stroke-width="4" />
+</svg>`,
+
+      cyberHex: `<!-- Cyber Hex Pulse -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="hexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f5ff" />
+      <stop offset="100%" stop-color="#b026ff" />
+    </linearGradient>
+    <filter id="hexGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <polygon points="120,16 210,68 210,172 120,224 30,172 30,68" fill="#101624" stroke="url(#hexGrad)" stroke-width="6" stroke-linejoin="round" filter="url(#hexGlow)" />
+  <polyline points="56,126 84,126 100,88 120,158 142,76 158,136 184,126" fill="none" stroke="#00f5ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#hexGlow)" />
+</svg>`
+    };
+
+    // DOM Element References
+    const svgInput = document.getElementById('svgInput');
+    const highlightLayer = document.getElementById('highlightLayer');
+    const lineNumbers = document.getElementById('lineNumbers');
+    const codeViewport = document.getElementById('codeViewport');
+    const editorCursorInfo = document.getElementById('editorCursorInfo');
+    const statusBadge = document.getElementById('statusBadge');
+
+    const presetSelect = document.getElementById('presetSelect');
+    const runBtn = document.getElementById('runBtn');
+    const formatBtn = document.getElementById('formatBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    const previewCanvas = document.getElementById('previewCanvas');
+    const previewStage = document.getElementById('previewStage');
+    const viewBoxBadge = document.getElementById('viewBoxBadge');
+    const errorBanner = document.getElementById('errorBanner');
+    const errorMessage = document.getElementById('errorMessage');
+
+    const bgButtons = document.querySelectorAll('.bg-btn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const zoomResetBtn = document.getElementById('zoomResetBtn');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+
+    const widthInput = document.getElementById('widthInput');
+    const heightInput = document.getElementById('heightInput');
+    const lockRatioBtn = document.getElementById('lockRatioBtn');
+    const lockIcon = document.getElementById('lockIcon');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+
+    // App State
+    let currentZoom = 1;
+    let aspectRatio = 1;
+    let lockAspectRatio = true;
+    let currentSvgElement = null;
+    let toastTimer = null;
+
+    // Escape HTML entities safely
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Lightweight SVG/XML Syntax Highlighter
+    function highlightSVG(code) {
+      const tokenRegex = /(<!--[\s\S]*?-->)|(<\/?[A-Za-z_][\w:.-]*)|(\/?>)|([A-Za-z_:][\w:.-]*)(=)|("[^"]*"|'[^']*')/g;
+      let result = '';
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(code)) !== null) {
+        if (match.index > lastIndex) {
+          result += escapeHtml(code.slice(lastIndex, match.index));
+        }
+        if (match[1]) {
+          result += `<span class="tok-comment">${escapeHtml(match[1])}</span>`;
+        } else if (match[2]) {
+          const bracket = match[2].startsWith('</') ? '&lt;/' : '&lt;';
+          const tagName = match[2].replace(/^<\/?/, '');
+          result += `<span class="tok-bracket">${bracket}</span><span class="tok-tag">${escapeHtml(tagName)}</span>`;
+        } else if (match[3]) {
+          result += `<span class="tok-bracket">${escapeHtml(match[3])}</span>`;
+        } else if (match[4]) {
+          result += `<span class="tok-attr">${escapeHtml(match[4])}</span><span class="tok-eq">=</span>`;
+        } else if (match[6]) {
+          result += `<span class="tok-string">${escapeHtml(match[6])}</span>`;
+        }
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < code.length) {
+        result += escapeHtml(code.slice(lastIndex));
+      }
+
+      return result + (code.endsWith('\n') ? ' ' : '');
+    }
+
+    // Sync syntax highlight layer and line numbers
+    function updateEditorView() {
+      const code = svgInput.value;
+      highlightLayer.innerHTML = highlightSVG(code);
+
+      const lineCount = Math.max(1, code.split('\n').length);
+      let nums = '';
+      for (let i = 1; i <= lineCount; i++) {
+        nums += i + '\n';
+      }
+      lineNumbers.textContent = nums;
+    }
+
+    // Update cursor Line / Column readout
+    function updateCursorInfo() {
+      const pos = svgInput.selectionStart || 0;
+      const before = svgInput.value.slice(0, pos);
+      const lines = before.split('\n');
+      const ln = lines.length;
+      const col = lines[lines.length - 1].length + 1;
+      editorCursorInfo.textContent = `Ln ${ln}, Col ${col}`;
+    }
+
+    // Show toast notification
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    // Update footer status indicator
+    function setStatus(isOk, text) {
+      if (isOk) {
+        statusBadge.className = 'flex items-center gap-1.5 font-medium text-emerald-400';
+        statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>${text}`;
+      } else {
+        statusBadge.className = 'flex items-center gap-1.5 font-medium text-rose-400';
+        statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185]"></span>${text}`;
+      }
+    }
+
+    // Ensure raw SVG string contains xmlns="http://www.w3.org/2000/svg"
+    function ensureSvgNamespace(raw) {
+      return raw.replace(/<svg\b([^>]*)>/i, (match, attrs) => {
+        if (/\bxmlns\s*=/i.test(attrs)) {
+          return match;
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg"${attrs}>`;
+      });
+    }
+
+    // Parse & render SVG safely with explicit viewBox & sizing support
+    function renderSVG(announce = false) {
+      let raw = svgInput.value.trim();
+      if (!raw) {
+        previewStage.innerHTML = '';
+        currentSvgElement = null;
+        errorBanner.classList.remove('hidden');
+        errorMessage.textContent = 'Editor is empty. Paste or write an <svg> element to preview.';
+        setStatus(false, 'Empty SVG');
+        return;
+      }
+
+      try {
+        // Auto-inject xmlns if missing before XML parsing
+        raw = ensureSvgNamespace(raw);
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(raw, 'image/svg+xml');
+        const parserError = doc.querySelector('parsererror');
+        if (parserError) {
+          throw new Error(parserError.textContent.replace(/\s+/g, ' ').trim());
+        }
+
+        const svgEl = doc.documentElement;
+        if (!svgEl || svgEl.tagName.toLowerCase() !== 'svg') {
+          throw new Error('Root element must be <svg>.');
+        }
+
+        svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+        // Auto-derive aspect ratio from viewBox (preferred) or width/height
+        let w = 0;
+        let h = 0;
+        const vb = svgEl.getAttribute('viewBox');
+
+        if (vb) {
+          const parts = vb.trim().split(/[\s,]+/).map(Number);
+          if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+            w = parts[2];
+            h = parts[3];
+          }
+        }
+
+        if (!w || !h) {
+          const attrW = parseFloat(svgEl.getAttribute('width'));
+          const attrH = parseFloat(svgEl.getAttribute('height'));
+          if (attrW > 0 && attrH > 0) {
+            w = attrW;
+            h = attrH;
+            // Create viewBox if missing so CSS scaling works cleanly
+            if (!vb) {
+              svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+            }
+          }
+        }
+
+        if (!w || !h) {
+          w = 400;
+          h = 400;
+        }
+
+        aspectRatio = w / h;
+        viewBoxBadge.textContent = `${Math.round(w)} × ${Math.round(h)}`;
+
+        // Keep aspect ratio synced cleanly with current width input if locked
+        if (lockAspectRatio) {
+          const currentW = parseInt(widthInput.value, 10);
+          if (!isNaN(currentW) && currentW > 0) {
+            heightInput.value = Math.max(16, Math.round(currentW / aspectRatio));
+          }
+        }
+
+        // Preserve a clean clone for PNG export (never mutate the live preview node)
+        currentSvgElement = svgEl.cloneNode(true);
+
+        // Prepare live preview node: remove fixed small width/height so CSS scales it nicely
+        const previewNode = document.importNode(svgEl, true);
+        previewNode.removeAttribute('width');
+        previewNode.removeAttribute('height');
+        if (!previewNode.getAttribute('preserveAspectRatio')) {
+          previewNode.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        }
+
+        // Render into preview stage
+        errorBanner.classList.add('hidden');
+        previewStage.innerHTML = '';
+        previewStage.appendChild(previewNode);
+
+        setStatus(true, 'Rendered');
+        if (announce) {
+          showToast('SVG rendered successfully');
+        }
+      } catch (err) {
+        errorBanner.classList.remove('hidden');
+        errorMessage.textContent = err.message || 'Could not parse SVG code.';
+        setStatus(false, 'Syntax Error');
+        if (announce) {
+          showToast('Fix SVG syntax error to render');
+        }
+      }
+    }
+
+    // Simple SVG/XML Beautifier
+    function formatSVG() {
+      const raw = svgInput.value.trim();
+      if (!raw) return;
+
+      try {
+        const reg = /(>)(<)(\/*)/g;
+        const xml = raw.replace(/>\s+</g, '><').replace(reg, '$1\n$2$3');
+        let pad = 0;
+        const formatted = xml.split('\n').map((line) => {
+          let indent = 0;
+          if (line.match(/^<\/\w/)) {
+            if (pad > 0) pad -= 1;
+          } else if (line.match(/^<\w[^>]*[^\/]>.*$/) && !line.match(/<\/\w+>$/)) {
+            indent = 1;
+          } else if (line.match(/^<[^!?\/][^>]*>$/) && !line.match(/\/>$/) && !line.match(/<\/[^>]+>$/)) {
+            indent = 1;
+          }
+          const result = '  '.repeat(pad) + line.trim();
+          pad += indent;
+          return result;
+        }).join('\n');
+
+        svgInput.value = formatted;
+        updateEditorView();
+        showToast('SVG formatted');
+      } catch {
+        showToast('Could not format code');
+      }
+    }
+
+    // Zoom Controls
+    function applyZoom() {
+      previewStage.style.transform = `scale(${currentZoom})`;
+      zoomResetBtn.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    zoomInBtn.addEventListener('click', () => {
+      currentZoom = Math.min(4, +(currentZoom + 0.15).toFixed(2));
+      applyZoom();
+    });
+
+    zoomOutBtn.addEventListener('click', () => {
+      currentZoom = Math.max(0.25, +(currentZoom - 0.15).toFixed(2));
+      applyZoom();
+    });
+
+    zoomResetBtn.addEventListener('click', () => {
+      currentZoom = 1;
+      applyZoom();
+    });
+
+    // Background Toggle Buttons
+    bgButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetBg = btn.dataset.bg;
+        previewCanvas.classList.remove('bg-dark-grid', 'bg-checkerboard', 'bg-solid-dark', 'bg-solid-light');
+        previewCanvas.classList.add(targetBg);
+        bgButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    // Aspect Ratio Lock Toggle
+    lockRatioBtn.addEventListener('click', () => {
+      lockAspectRatio = !lockAspectRatio;
+      lockRatioBtn.classList.toggle('active', lockAspectRatio);
+      lockRatioBtn.setAttribute('aria-pressed', String(lockAspectRatio));
+      lockIcon.innerHTML = lockAspectRatio
+        ? `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>`
+        : `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>`;
+      showToast(lockAspectRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked');
+    });
+
+    widthInput.addEventListener('input', () => {
+      if (!lockAspectRatio) return;
+      const w = parseInt(widthInput.value, 10);
+      if (!isNaN(w) && w > 0 && aspectRatio > 0) {
+        heightInput.value = Math.max(16, Math.round(w / aspectRatio));
+      }
+    });
+
+    heightInput.addEventListener('input', () => {
+      if (!lockAspectRatio) return;
+      const h = parseInt(heightInput.value, 10);
+      if (!isNaN(h) && h > 0 && aspectRatio > 0) {
+        widthInput.value = Math.max(16, Math.round(h * aspectRatio));
+      }
+    });
+
+    // Export SVG to exact-resolution PNG via cloned SVG + XMLSerializer + Offscreen Canvas
+    downloadBtn.addEventListener('click', () => {
+      renderSVG(false);
+      if (!currentSvgElement) {
+        showToast('Cannot export: SVG is invalid');
+        return;
+      }
+
+      const targetW = Math.max(16, Math.min(8192, parseInt(widthInput.value, 10) || 1024));
+      const targetH = Math.max(16, Math.min(8192, parseInt(heightInput.value, 10) || 1024));
+      widthInput.value = targetW;
+      heightInput.value = targetH;
+
+      try {
+        // Clone SVG node and explicitly set xmlns, width, and height
+        const exportNode = currentSvgElement.cloneNode(true);
+        exportNode.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        exportNode.setAttribute('width', String(targetW));
+        exportNode.setAttribute('height', String(targetH));
+
+        const serialized = new XMLSerializer().serializeToString(exportNode);
+        const blob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, targetW, targetH);
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          URL.revokeObjectURL(url);
+
+          canvas.toBlob((pngBlob) => {
+            if (!pngBlob) {
+              showToast('PNG export failed');
+              return;
+            }
+            const dlUrl = URL.createObjectURL(pngBlob);
+            const a = document.createElement('a');
+            a.href = dlUrl;
+            a.download = `svg-neon-${targetW}x${targetH}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+            showToast(`Downloaded PNG (${targetW} × ${targetH})`);
+          }, 'image/png');
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast('Failed to rasterize SVG');
+        };
+
+        img.src = url;
+      } catch (err) {
+        showToast('Export error: ' + err.message);
+      }
+    });
+
+    // Editor Input & Scroll Sync
+    svgInput.addEventListener('input', () => {
+      updateEditorView();
+      updateCursorInfo();
+    });
+
+    svgInput.addEventListener('click', updateCursorInfo);
+    svgInput.addEventListener('keyup', updateCursorInfo);
+
+    codeViewport.addEventListener('scroll', () => {
+      lineNumbers.scrollTop = codeViewport.scrollTop;
+    });
+
+    // Tab indentation & Ctrl+Enter / Cmd+Enter Run Shortcut
+    svgInput.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        renderSVG(true);
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = svgInput.selectionStart;
+        const end = svgInput.selectionEnd;
+        const value = svgInput.value;
+        svgInput.value = value.substring(0, start) + '  ' + value.substring(end);
+        svgInput.selectionStart = svgInput.selectionEnd = start + 2;
+        updateEditorView();
+        updateCursorInfo();
+      }
+    });
+
+    // Toolbar Actions
+    runBtn.addEventListener('click', () => renderSVG(true));
+    formatBtn.addEventListener('click', formatSVG);
+
+    clearBtn.addEventListener('click', () => {
+      svgInput.value = '';
+      updateEditorView();
+      updateCursorInfo();
+      renderSVG(false);
+      showToast('Editor cleared');
+    });
+
+    presetSelect.addEventListener('change', (e) => {
+      const key = e.target.value;
+      if (PRESETS[key]) {
+        svgInput.value = PRESETS[key];
+        updateEditorView();
+        updateCursorInfo();
+        renderSVG(true);
+      }
+    });
+
+    // Initialize on load with the user's 64x64 Neon Bug Icon
+    window.addEventListener('DOMContentLoaded', () => {
+      svgInput.value = PRESETS.bug;
+      updateEditorView();
+      renderSVG(false);
+    });
+  </script>
+</body>
+</html>
