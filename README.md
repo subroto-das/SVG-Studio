@@ -1,7 +1,7 @@
 # 🎨 SVG Studio
 
 \<p align="center">
-&#x20; \<img src="[https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/logo.png](https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/logo.png)" alt="SVG Studio Logo" width="140">
+&#x20; \<img src="[https://raw.githubusercontent.com/subroto-das/SVG-Studio/logo.png](https://raw.githubusercontent.com/subroto-das/SVG-Studio/logo.png)" alt="SVG Studio Logo" width="140">
 \</p>
 
 \<h3 align="center">A Modern SVG Editor & PNG Converter\</h3>
