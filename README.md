@@ -1,18 +1,18 @@
 # 🎨 SVG Studio
 
 \<p align="center">
-&#x20; \<img src="logo.png" alt="SVG Studio Logo" width="120">
+&#x20; \<img src="[https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/logo.png](https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/logo.png)" alt="SVG Studio Logo" width="140">
 \</p>
 
 \<h3 align="center">A Modern SVG Editor & PNG Converter\</h3>
 
 \<p align="center">
-&#x20; Convert SVG code into high-quality PNG images with live preview and customizable export settings.
+&#x20; A lightweight, browser-based tool to edit, preview, and convert SVG code into PNG images.
 \</p>
 
 \<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Version-1.0-blue?style=for-the-badge](https://img.shields.io/badge/Version-1.0-blue?style=for-the-badge)">
-&#x20; \<img src="[https://img.shields.io/badge/Platform-Web-orange?style=for-the-badge](https://img.shields.io/badge/Platform-Web-orange?style=for-the-badge)">
+&#x20; \<img src="[https://img.shields.io/badge/Platform-Web-blue?style=for-the-badge](https://img.shields.io/badge/Platform-Web-blue?style=for-the-badge)">
+&#x20; \<img src="[https://img.shields.io/badge/Technology-HTML%20%7C%20CSS%20%7C%20JavaScript-orange?style=for-the-badge](https://img.shields.io/badge/Technology-HTML%20%7C%20CSS%20%7C%20JavaScript-orange?style=for-the-badge)">
 &#x20; \<img src="[https://img.shields.io/badge/License-MIT-green?style=for-the-badge](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)">
 \</p>
 
@@ -20,84 +20,99 @@
 
 ## 📌 Overview
 
-**SVG Studio** is a lightweight, browser-based tool designed to make working with SVG graphics easier.
+**SVG Studio** is a simple and lightweight web application designed to make SVG editing and PNG conversion easy.
 
-It allows you to write, edit, preview, and convert SVG markup into PNG images without requiring any additional desktop software.
+It provides a convenient workspace where users can work with SVG code, preview their graphics, and export them as PNG images directly from their web browser.
 
-Whether you're a designer, developer, or someone who regularly works with SVG graphics, SVG Studio provides a convenient workspace for creating and exporting your graphics.
+No complicated installation, additional software, or account registration is required.
 
 ## ✨ Features
 
-- **SVG Code Editor** – Write and edit SVG markup directly.
-- **Live Preview** – Instantly visualize your SVG graphics.
-- **PNG Export** – Convert SVG graphics into PNG images.
-- **Custom Export Dimensions** – Set your desired output width and height.
-- **Aspect Ratio Lock** – Maintain the original proportions while resizing.
-- **Multiple Preview Backgrounds** – Dark Grid, Checkerboard, Solid Dark, and Light.
-- **Zoom Controls** – Zoom in, zoom out, and reset preview scaling.
-- **SVG Formatting** – Beautify and organize SVG markup.
-- **Syntax Validation** – Detect invalid SVG markup and display errors.
-- **SVG Presets** – Start working with built-in SVG examples.
-- **Responsive Interface** – Designed for convenient use on different screen sizes.
+- **SVG Code Editor** – Write, paste, and edit SVG markup.
+- **Live Preview** – Instantly visualize SVG graphics.
+- **PNG Conversion** – Export SVG graphics as PNG images.
+- **Custom Export Dimensions** – Configure output image dimensions.
+- **Aspect Ratio Control** – Maintain image proportions when resizing.
+- **Preview Backgrounds** – Choose different backgrounds for previewing graphics.
+- **Zoom Controls** – Zoom in, zoom out, and reset preview.
+- **SVG Formatting** – Beautify and organize SVG code.
+- **SVG Validation** – Check SVG markup for errors.
+- **SVG Presets** – Get started with example SVG graphics.
+- **Responsive Interface** – Convenient browser-based interface.
 
 ## 🖥️ Screenshot
 
-\<p align="center">   \<img src="Screenshot.png" alt="SVG Studio Screenshot" width="100%"> \</p>
+\<p align="center">
+&#x20; \<img src="[https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/Screenshot.png](https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/Screenshot.png)" alt="SVG Studio Application Screenshot" width="100%">
+\</p>
+
+---
 
 ## 🚀 Getting Started
 
-SVG Studio is a browser-based application. No installation or complicated setup is required.
+SVG Studio runs directly in your web browser.
+
+### Requirements
+
+- Windows, Linux, or macOS.
+- A modern web browser.
+- No additional software installation required.
 
 ### Installation
 
-1. Download or clone this repository:
+**Option 1: Download ZIP**
 
-   ```bash
-   git clone https://github.com/subroto-das/SVG-Studio.git
-   ```
+1. Visit the [SVG Studio GitHub Repository](https://github.com/subroto-das/SVG-Studio).
+2. Click the green **Code** button.
+3. Select **Download ZIP**.
+4. Extract the downloaded archive.
+5. Open `SVG Studio.html` in your browser.
 
-2. Open the project folder.
+**Option 2: Clone Repository**
 
-3. Locate `SVG Studio.html`.
+Open your terminal and execute:
 
-4. Double-click the HTML file or open it in your preferred web browser.
+```bash
+git clone https://github.com/subroto-das/SVG-Studio.git
+```
 
-5. Start creating and converting SVG graphics!
+Navigate to the project directory and open `SVG Studio.html` in your preferred browser.
 
 ## 📖 How to Use
 
-1. Open SVG Studio in your browser.
+1. Launch SVG Studio by opening `SVG Studio.html`.
 2. Enter or paste your SVG code into the editor.
-3. Preview your graphic in the Live Preview panel.
-4. Adjust the preview background and zoom level if needed.
-5. Set your desired PNG export width and height.
-6. Click **Download PNG** to export your image.
+3. View your graphic in the live preview panel.
+4. Adjust preview settings as needed.
+5. Configure the desired PNG export dimensions.
+6. Export your graphic using the PNG download option.
 
-That's it! Your PNG image is ready.
+Your PNG image is ready!
 
 ## 🛠️ Technologies Used
 
-- HTML5
-- CSS3
-- JavaScript
-- SVG
-- Browser DOM APIs
-- Canvas API
+| Technology | Purpose                        |
+| ---------- | ------------------------------ |
+| HTML5      | Application structure          |
+| CSS3       | Styling and interface          |
+| JavaScript | Application functionality      |
+| SVG        | Vector graphics                |
+| Canvas API | PNG image rendering and export |
 
 ## 📂 Project Structure
 
 ```text
 SVG-Studio/
 │
-├── SVG Studio.html    # Main application
-├── logo.png           # Application logo
-├── Screenshot.png     # Application screenshot
-└── README.md          # Project documentation
+├── README.md
+├── SVG Studio.html
+├── Screenshot.png
+└── logo.png
 ```
 
 ## 🌐 Browser Compatibility
 
-SVG Studio is designed to run in modern web browsers, including:
+SVG Studio is designed for modern web browsers, including:
 
 - Google Chrome
 - Mozilla Firefox
@@ -107,9 +122,10 @@ SVG Studio is designed to run in modern web browsers, including:
 
 ## 🔒 Privacy
 
-SVG Studio is designed as a browser-based utility.
-
-No account registration or login is required to use the application.
+- No account registration required.
+- No login required.
+- Works directly in your browser.
+- No dedicated server installation required.
 
 ## 🤝 Contributing
 
@@ -126,21 +142,17 @@ If you would like to contribute:
 
 This project is distributed under the MIT License.
 
-See the [LICENSE](LICENSE) file for more information.
+See the `LICENSE` file for license information, if included.
 
 ## 👨‍💻 Developer
 
 **Subrato Das**
 
 - GitHub: [@subroto-das](https://github.com/subroto-das)
-- Project: [SVG Studio](https://github.com/subroto-das/SVG-Studio)
+- Repository: [SVG Studio](https://github.com/subroto-das/SVG-Studio)
 
 ---
 
-\<p align="center">
-&#x20; Made with ❤️ by \<b>Subrato Das\</b>
-\</p>
+\<p align="center">   Made with ❤️ by \<b>Subrato Das\</b> \</p>
 
-\<p align="center">
-&#x20; ⭐ If you find SVG Studio useful, consider giving this repository a star!
-\</p>
+\<p align="center">   ⭐ If you find SVG Studio useful, please consider giving this repository a star! \</p>
