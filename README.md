@@ -1,20 +1,20 @@
 # 🎨 SVG Studio
 
-\<p align="center">
-&#x20; \<img src="[https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/logo.png](https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/logo.png)" alt="SVG Studio Logo" width="140">
-\</p>
+<p align="center">
+&#x20; <img src="[https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/logo.png](https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/logo.png)" alt="SVG Studio Logo" width="140">
+</p>
 
-\<h3 align="center">A Modern SVG Editor & PNG Converter\</h3>
+<h3 align="center">A Modern SVG Editor & PNG Converter</h3>
 
-\<p align="center">
+<p align="center">
 &#x20; A lightweight, browser-based tool to edit, preview, and convert SVG code into PNG images.
-\</p>
+</p>
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Platform-Web-blue?style=for-the-badge](https://img.shields.io/badge/Platform-Web-blue?style=for-the-badge)">
-&#x20; \<img src="[https://img.shields.io/badge/Technology-HTML%20%7C%20CSS%20%7C%20JavaScript-orange?style=for-the-badge](https://img.shields.io/badge/Technology-HTML%20%7C%20CSS%20%7C%20JavaScript-orange?style=for-the-badge)">
-&#x20; \<img src="[https://img.shields.io/badge/License-MIT-green?style=for-the-badge](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)">
-\</p>
+<p align="center">
+&#x20; <img src="[https://img.shields.io/badge/Platform-Web-blue?style=for-the-badge](https://img.shields.io/badge/Platform-Web-blue?style=for-the-badge)">
+&#x20; <img src="[https://img.shields.io/badge/Technology-HTML%20%7C%20CSS%20%7C%20JavaScript-orange?style=for-the-badge](https://img.shields.io/badge/Technology-HTML%20%7C%20CSS%20%7C%20JavaScript-orange?style=for-the-badge)">
+&#x20; <img src="[https://img.shields.io/badge/License-MIT-green?style=for-the-badge](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)">
+</p>
 
 ---
 
