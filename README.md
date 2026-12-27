@@ -1,7 +1,7 @@
 # 🎨 SVG Studio
 
 <p align="center">
-&#x20; <img src="[https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/logo.png](https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/logo.png)" alt="SVG Studio Logo" width="140">
+<img src="https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/logo.png" alt="SVG Studio Logo" width="140">
 </p>
 
 <h3 align="center">A Modern SVG Editor & PNG Converter</h3>
@@ -42,9 +42,9 @@ No complicated installation, additional software, or account registration is req
 
 ## 🖥️ Screenshot
 
-\<p align="center">
-&#x20; \<img src="[https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/Screenshot.png](https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/Screenshot.png)" alt="SVG Studio Application Screenshot" width="100%">
-\</p>
+<p align="center">
+&#x20; <img src="https://raw.githubusercontent.com/subroto-das/SVG-Studio/main/Screenshot.png" alt="SVG Studio Application Screenshot" width="100%">
+</p>
 
 ---
 
